@@ -124,6 +124,15 @@ describe('select-parser', () => {
             });
         });
 
+        it('keeps Object.prototype member names as own attributes without polluting globals', () => {
+            assert.deepEqual(Object.keys(selectParser('a,__proto__(limit=1)')), ['a', '__proto__']);
+            assert.deepEqual(Object.keys(selectParser('a,constructor(hasOwn=1)')), ['a', 'constructor']);
+            assert.deepEqual(Object.keys(selectParser('a,toString.x')), ['a', 'toString']);
+            assert.equal(Object.hasOwn(Object.prototype, 'limit'), false);
+            assert.equal(typeof Object.hasOwn, 'function');
+            assert.equal(Object.hasOwn(Function.prototype, 'select'), false);
+        });
+
         it('does not accept invalid operators', () => {
             assert.throws(() => selectParser('foo(limit>3)'), {
                 name: 'SyntaxError',

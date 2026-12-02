@@ -4,8 +4,10 @@
   function mergeSelect(obj1, obj2) {
     for (const attr of Object.keys(obj2)) {
       // direct merge if obj2 is not selected in obj1
-      if (!obj1[attr]) {
-        obj1[attr] = obj2[attr];
+      // (own properties only: "__proto__" or "constructor" must not resolve to Object.prototype
+      // members, and a plain assignment to "__proto__" would replace the prototype of obj1)
+      if (!Object.hasOwn(obj1, attr)) {
+        Object.defineProperty(obj1, attr, { value: obj2[attr], writable: true, enumerable: true, configurable: true });
         continue;
       }
 
